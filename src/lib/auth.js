@@ -1,3 +1,4 @@
+
 import dns from "node:dns";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
@@ -5,14 +6,12 @@ import { MongoClient } from "mongodb";
 
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
-console.log("AUTH DNS SERVERS:", dns.getServers());
-
 const mongoUri = process.env.MONGODB_URI;
 const authSecret = process.env.BETTER_AUTH_SECRET;
 const authUrl = process.env.BETTER_AUTH_URL;
 
 if (!mongoUri) {
-  throw new Error("MONGODB_URI is missing. Check a08-client/.env.local");
+  throw new Error("MONGODB_URI is missing.");
 }
 
 if (!authSecret) {
@@ -34,7 +33,21 @@ if (!globalForMongo.mongoClient) {
 }
 
 // Database
-const database = client.db(process.env.DB_NAME || "togetherwe");
+const database = client.db(
+  process.env.DB_NAME || "togetherwe"
+);
+
+// Trusted Origins
+const trustedOrigins = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://192.168.0.110:3000",
+  authUrl,
+  process.env.CLIENT_URL,
+  ...(process.env.TRUSTED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim()),
+].filter(Boolean);
 
 // Better Auth
 export const auth = betterAuth({
@@ -43,25 +56,17 @@ export const auth = betterAuth({
   secret: authSecret,
   baseURL: authUrl,
 
-  trustedOrigins: [
-    "http://localhost:3000",
-    "http://192.168.0.110:3000",
-    process.env.CLIENT_URL,
-  ].filter(Boolean),
+  trustedOrigins: [...new Set(trustedOrigins)],
 
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
   },
 
-  socialProviders:
-    process.env.GOOGLE_CLIENT_ID &&
-    process.env.GOOGLE_CLIENT_SECRET
-      ? {
-          google: {
-            clientId: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-          },
-        }
-      : {},
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    },
+  },
 });
