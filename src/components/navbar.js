@@ -1,11 +1,13 @@
+
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useTheme } from "next-themes";
+
 import {
   Menu,
   Sun,
@@ -20,20 +22,38 @@ import {
   LogOut,
 } from "lucide-react";
 
+const subscribeToMount = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export default function Navbar() {
   const router = useRouter();
+
   const { data: session, isPending } = useSession();
   const { theme, setTheme } = useTheme();
 
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const mounted = useSyncExternalStore(
+    subscribeToMount,
+    getClientSnapshot,
+    getServerSnapshot
+  );
 
   const user = session?.user;
+  const isDark = mounted && theme === "dark";
+
+  const handleThemeToggle = () => {
+    setTheme(isDark ? "light" : "dark");
+  };
 
   const handleLogout = () => {
     signOut({
       fetchOptions: {
-        onSuccess: () => router.push("/"),
+        onSuccess: () => {
+          setProfileOpen(false);
+          router.push("/");
+        },
       },
     });
   };
@@ -47,6 +67,7 @@ export default function Navbar() {
           <span className="brand-mark">
             <HeartHandshake size={22} />
           </span>
+
           <span>
             Together<span className="brand-accent">We</span>
             <small>COMMUNITY IN ACTION</small>
@@ -68,17 +89,18 @@ export default function Navbar() {
 
           {/* Theme Toggle */}
           <button
+            type="button"
             className="icon-button"
-            aria-label="Toggle theme"
-            onClick={() =>
-              setTheme(theme === "dark" ? "light" : "dark")
+            onClick={handleThemeToggle}
+            disabled={!mounted}
+            aria-label={
+              isDark ? "Switch to light mode" : "Switch to dark mode"
+            }
+            title={
+              isDark ? "Switch to light mode" : "Switch to dark mode"
             }
           >
-            {theme === "dark" ? (
-              <Sun size={18} />
-            ) : (
-              <Moon size={18} />
-            )}
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           {/* User Profile */}
@@ -87,6 +109,7 @@ export default function Navbar() {
               <div className="profile-wrapper">
 
                 <button
+                  type="button"
                   className="profile-trigger"
                   onClick={() => setProfileOpen(!profileOpen)}
                   aria-label="Open profile menu"
@@ -156,6 +179,7 @@ export default function Navbar() {
                     <div className="dropdown-divider" />
 
                     <button
+                      type="button"
                       className="dropdown-logout"
                       onClick={handleLogout}
                     >
@@ -176,9 +200,11 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         <button
+          type="button"
           className="mobile-menu"
           onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
         >
           {open ? <X /> : <Menu />}
         </button>

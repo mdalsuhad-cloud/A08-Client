@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 :root {
   --bg: #f8f8f4;
   --surface: #fff;
@@ -10,6 +11,12 @@
   --lime: #d8edb8;
   --cream: #f1f0e8;
   --shadow: 0 16px 50px rgba(26, 57, 42, 0.08);
+
+  /* Shared aliases used by profile and other pages */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --border: var(--line);
+  --surface-hover: rgba(128, 128, 128, 0.08);
 }
 .dark {
   --bg: #101b17;
@@ -22,6 +29,12 @@
   --lime: #2d4937;
   --cream: #202e26;
   --shadow: 0 16px 50px rgba(0, 0, 0, 0.22);
+
+  /* Shared aliases used by profile and other pages */
+  --background: var(--bg);
+  --foreground: var(--text);
+  --border: var(--line);
+  --surface-hover: rgba(255, 255, 255, 0.08);
 }
 * {
   box-sizing: border-box;
@@ -432,8 +445,8 @@ select {
   color: var(--text);
 }
 .footer {
-  background: #12251d;
-  color: #edf5ed;
+  background: var(--green2);
+  color: var(--surface);
   padding: 60px 0 22px;
 }
 .footer-grid {
@@ -442,7 +455,7 @@ select {
   gap: 60px;
 }
 .footer p {
-  color: #a9b9ae;
+  color: color-mix(in srgb, var(--surface) 72%, transparent);
   max-width: 360px;
   line-height: 1.8;
   font-size: 13px;
@@ -454,7 +467,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 13px;
-  color: #a9b9ae;
+  color: color-mix(in srgb, var(--surface) 72%, transparent);
   font-size: 13px;
 }
 .footer-grid h4 {
@@ -470,7 +483,7 @@ select {
 .socials a {
   height: 34px;
   width: 34px;
-  border: 1px solid #3a5145;
+  border: 1px solid color-mix(in srgb, var(--surface) 35%, transparent);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -479,12 +492,12 @@ select {
   width: 16px;
 }
 .footer-bottom {
-  border-top: 1px solid #30463a;
+  border-top: 1px solid color-mix(in srgb, var(--surface) 25%, transparent);
   margin-top: 45px;
   padding-top: 20px;
   display: flex;
   justify-content: space-between;
-  color: #91a397;
+  color: color-mix(in srgb, var(--surface) 65%, transparent);
   font-size: 11px;
 }
 .page-hero {

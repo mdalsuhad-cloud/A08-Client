@@ -1,3 +1,4 @@
+
 import "./globals.css";
 import Providers from "@/components/providers";
 import Navbar from "@/components/navbar";
